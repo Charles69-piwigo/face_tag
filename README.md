@@ -87,6 +87,8 @@ Français, anglais, italien (merci Gvf63).
 
 Copyright (C) 2025-2026 Charles69. GNU General Public License, version 2 ou, à votre choix, toute version ultérieure : voir `LICENSE`.
 
+Toute contribution est acceptée sous la licence du plugin (GPL version 2 ou ultérieure).
+
 Traduction italienne et contributions : Giovanni Fasano (Gvf63).
 
 ---
@@ -173,5 +175,7 @@ French, English, Italian (thanks to Gvf63).
 ### License
 
 Copyright (C) 2025-2026 Charles69. GNU General Public License, version 2 or, at your option, any later version: see `LICENSE`.
+
+Any contribution is accepted under the plugin's license (GPL version 2 or later).
 
 Italian translation and contributions: Giovanni Fasano (Gvf63).
