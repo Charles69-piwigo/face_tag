@@ -18,16 +18,11 @@ if (isset($_GET['facetag_sync_start']) || isset($_GET['facetag_sync_chunk'])
 // Récupérer la page demandée
 $page_name = isset($_GET['tab']) ? $_GET['tab'] : 'config'; /// définit l'onglet pré selectionné
 
-// Charger la page correspondante
-$page_path = FACETAG_PATH . 'admin/' . $page_name . '.php';
+// Onglets existants seulement : le nom reçu dans l'adresse ne doit pas choisir un fichier à inclure
+if (!in_array($page_name, array('config', 'tags_display', 'help'), true))
+{
+  $page_name = 'config';
+}
 
-if (file_exists($page_path))
-{
-  include($page_path);
-}
-else
-{
-  // Par défaut, charger config.php
-  include(FACETAG_PATH . 'admin/config.php');
-}
+include(FACETAG_PATH . 'admin/' . $page_name . '.php');
 ?>

@@ -60,7 +60,7 @@ define('FACETAG_SYNC_SESSION_KEY', 'facetag_sync_progress');
 
 check_status(ACCESS_ADMINISTRATOR);
 
-if (!isset($_GET['pwg_token']) || $_GET['pwg_token'] !== get_pwg_token())
+if (!isset($_GET['pwg_token']) || !is_string($_GET['pwg_token']) || !hash_equals(get_pwg_token(), $_GET['pwg_token']))
 {
   echo json_encode(array('error' => 'invalid_token'));
   exit;

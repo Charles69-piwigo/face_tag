@@ -19,6 +19,54 @@
           label_bg_opacity: 0.8
     };
 
+    // ==================== MACADAMIA (Piwigo 17) ====================
+    // Son plein écran change de photo sans recharger la page, et étire l'image dans un cadre plus grand qu'elle
+    var macadam = document.querySelector('.macadam-picture-container');
+    var layerObserver = null;
+
+    // Photo affichée, d'après la vignette active du thème (null pour les autres thèmes)
+    function activeImageId() {
+      var thumb = macadam && macadam.querySelector('.strip-thumb-item.active');
+      return thumb ? thumb.getAttribute('data-image-id') : null;
+    }
+
+    // Cale le calque des cadres sur la partie visible de la photo
+    function placeLayer() {
+      var img = $('.facetag-container img')[0];
+      var layer = $('.facetag-layer')[0];
+      if (!img || !layer) return;
+
+      var w = img.offsetWidth, h = img.offsetHeight;
+      var ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : w / h;
+      var pw = Math.min(w, h * ratio);
+      var ph = pw / ratio;
+      $(layer).css({
+        left: img.offsetLeft + (w - pw) / 2,
+        top: img.offsetTop + (h - ph) / 2,
+        width: pw,
+        height: ph
+      });
+    }
+
+    var currentImageId = activeImageId();
+    if (macadam) {
+      new MutationObserver(function() {
+        var id = activeImageId();
+        if (!id || id === currentImageId) return;
+        currentImageId = id;
+
+        // Les visages en mémoire sont ceux de la photo précédente
+        facesData = null;
+        hideFaces();
+        $('#facetag_show_faces, #facetag_show_xmp').each(function() {
+          var url = $(this).data('ajax-url').replace(/image_id=\d+/, 'image_id=' + id);
+          $(this).data('ajax-url', url);
+        });
+        $('#facetag_show_faces').removeClass('facetag-active facetag-has-faces');
+        autoLoadFaces();
+      }).observe(macadam, {subtree: true, attributes: true, attributeFilter: ['class']});
+    }
+
     console.log('Face Tag chargé - Mode:', displayMode);
     
     // ==================== BOUTON : AFFICHER LES VISAGES ====================
@@ -27,6 +75,7 @@
       //console.log('Clic sur bouton Visages');
       
       var ajaxUrl = $(this).data('ajax-url');
+      var requestId = currentImageId;
       
       // MODE PERSISTENT : vérifier le localStorage
       if (displayMode === 'persistent' || displayMode === 'hover') {
@@ -76,6 +125,7 @@
         dataType: 'json',
         success: function(data) {
           //console.log('Réponse AJAX:', data);
+          if (requestId !== currentImageId) return; // photo changée entre-temps
           
           if (data.stat === 'ok' && data.result) {
             facesData = data.result;
@@ -141,7 +191,18 @@
       }
       
       // Supprimer les anciens overlays
-      $('.facetag-overlay').remove();
+      $('.facetag-overlay, .facetag-layer').remove();
+
+      var $target = $container;
+      if (macadam) {
+        $target = $('<div class="facetag-layer">').appendTo($container);
+        placeLayer();
+        $img.off('load.facetag').on('load.facetag', placeLayer);
+        if (!layerObserver && window.ResizeObserver) {
+          layerObserver = new ResizeObserver(placeLayer);
+          layerObserver.observe($img[0]);
+        }
+      }
       
       // Parcourir chaque visage
       $.each(data.faces, function(index, face) {
@@ -209,7 +270,7 @@
           });
         
         $overlay.append($label);
-        $container.append($overlay);
+        $target.append($overlay);
         
         //console.log('✓ Overlay créé pour:', face.nom);
       });
@@ -223,7 +284,7 @@
     //-----------------------------------------------------------------------------------
     // Masquer les visages
     function hideFaces() {
-      $('.facetag-overlay').remove();
+      $('.facetag-overlay, .facetag-layer').remove();
       facesVisible = false;
       $('#facetag_show_faces .pwg-button-text').text('Visages');
     }
@@ -278,6 +339,8 @@
     
     //--------------------------------------------------------------------------------------------------------
     // MODE PERSISTENT : afficher automatiquement si activé
+    function autoLoadFaces() {
+    var requestId = currentImageId;
     if (displayMode === 'persistent' || displayMode === 'hover') {
       var isPersistentActive = localStorage.getItem('facetag_persistent_mode') === 'true';
       //console.log('Mode persistant:', isPersistentActive);
@@ -292,6 +355,7 @@
           type: 'GET',
           dataType: 'json',
           success: function(data) {
+            if (requestId !== currentImageId) return; // photo changée entre-temps
             if (data.stat === 'ok' && data.result) {
               facesData = data.result;
               if (facesData.faces && facesData.faces.length > 0) {
@@ -311,6 +375,7 @@
             type: 'GET',
             dataType: 'json',
             success: function(data) {
+              if (requestId !== currentImageId) return;
               if (data.stat === 'ok' && data.result) {
                 facesData = data.result;
                 if (facesData.faces && facesData.faces.length > 0) {
@@ -322,6 +387,8 @@
         }
       }
     }
+    }
+    autoLoadFaces();
 
 // ==================== BOUTON : AFFICHER XMP (DEBUG) ====================
 $(document).on('click', '#facetag_show_xmp', function(e) {

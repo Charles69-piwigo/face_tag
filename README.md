@@ -22,7 +22,7 @@ Page du plugin : <https://piwigo.org/ext/extension_view.php?eid=1051>
 - Apparence réglable des cadres (couleur, épaisseur, opacité) et des libellés (couleur du texte et du fond, opacité, taille de police).
 - Prise en compte de l'orientation EXIF de la photo.
 - Bouton **XMP** facultatif, qui affiche toutes les métadonnées XMP de la photo (utile au débogage).
-- Compatible avec le thème par défaut et les thèmes Bootstrap (bootstrapdefault, bootstrap_darkroom).
+- Compatible avec le thème par défaut, les thèmes Bootstrap (bootstrapdefault, bootstrap_darkroom) et le thème Macadamia de Piwigo 17 (bouton dans le menu de la roue dentée).
 
 ### Formats lus
 
@@ -76,6 +76,19 @@ Français, anglais, italien (merci Gvf63).
 - [tag_manager](https://piwigo.org/ext/extension_view.php?eid=1134) : ranger les tags hiérarchiques de digiKam. Il lit aussi la table des tags visage pour laisser les personnes de côté, et permet de retirer un tag marqué visage à tort (« Ce n'est pas un visage »).
 - PWG_Stuffs : son widget Tags respecte le masquage des tags visage.
 
+### Version 3.0 (29/12/2026)
+
+- Compatible avec Piwigo 16.5 et 17
+- Thème Macadamia de Piwigo 17 pris en charge
+- Sécurité : les visages d'une photo privée ne sont plus lisibles par un visiteur, formulaires d'administration protégés par jeton
+- Licence GPL version 2 ou ultérieure
+
+### Licence
+
+Copyright (C) 2025-2026 Charles69. GNU General Public License, version 2 ou, à votre choix, toute version ultérieure : voir `LICENSE`.
+
+Traduction italienne et contributions : Giovanni Fasano (Gvf63).
+
 ---
 
 ## English
@@ -96,7 +109,7 @@ Plugin page: <https://piwigo.org/ext/extension_view.php?eid=1051>
 - Configurable box style (color, width, opacity) and labels (text and background color, opacity, font size).
 - EXIF orientation is taken into account.
 - Optional **XMP** button, showing all the photo's XMP metadata (useful for debugging).
-- Works with the default theme and Bootstrap themes (bootstrapdefault, bootstrap_darkroom).
+- Works with the default theme, Bootstrap themes (bootstrapdefault, bootstrap_darkroom) and the Macadamia theme of Piwigo 17 (button in the gear menu).
 
 ### Supported formats
 
@@ -149,3 +162,16 @@ French, English, Italian (thanks to Gvf63).
 - [face_tag_editor](https://piwigo.org/ext/extension_view.php?eid=1053): draw and name faces from Piwigo, writing the metadata into the file. Shares the face tag table with face_tag.
 - [tag_manager](https://piwigo.org/ext/extension_view.php?eid=1134): organize digiKam's hierarchical tags. It also reads the face tag table to leave people aside, and can remove a tag wrongly marked as a face ("Not a face").
 - PWG_Stuffs: its Tags widget respects face tag hiding.
+
+### Version 3.0 (2026-12-29)
+
+- Compatible with Piwigo 16.5 and 17
+- Macadamia theme of Piwigo 17 supported
+- Security: faces of a private photo can no longer be read by a visitor, administration forms protected by a token
+- License: GPL version 2 or later
+
+### License
+
+Copyright (C) 2025-2026 Charles69. GNU General Public License, version 2 or, at your option, any later version: see `LICENSE`.
+
+Italian translation and contributions: Giovanni Fasano (Gvf63).

@@ -3,6 +3,7 @@
 </div>
 
 <form method="post" action="" class="properties">
+  <input type="hidden" name="pwg_token" value="{$PWG_TOKEN}">
 
   <fieldset>
     <legend>{'Nuage de tags'|@translate}</legend>
@@ -416,6 +417,7 @@
 {/if}
 
 <form method="post" action="" onsubmit="return confirm('{'Effacer toute la table des tags visage ? Cette action est irréversible.'|@translate|escape:'javascript'}');">
+  <input type="hidden" name="pwg_token" value="{$PWG_TOKEN}">
   <fieldset>
     <legend>{'Réinitialisation des visages'|@translate}</legend>
 

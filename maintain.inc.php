@@ -40,6 +40,7 @@ function plugin_uninstall()
     global $prefixeTable;
 
     conf_delete_param('face_tag_config');
+    conf_delete_param('face_tag_advanced'); // ancien onglet config2
     pwg_query('DROP TABLE IF EXISTS ' . $prefixeTable . 'facetag_unresolved_faces');
 
     // facetag_person_tags (registre des tags visage) est partagée. Elle est gardée si

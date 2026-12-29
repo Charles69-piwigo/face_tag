@@ -85,3 +85,38 @@
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
   z-index: 1001;
 }
+
+/* ========================  MACADAMIA (Piwigo 17)  ==========================*/
+
+/* Menu de la roue dentée, sur fond clair : icône inactive de la couleur du texte */
+.macadam-actions-zone #facetag_show_faces:not(.facetag-active):not(.facetag-has-faces) svg {
+  color: inherit;
+}
+
+.macadam-photo-display .facetag-wrapper {
+  line-height: 0;
+}
+
+.macadam-photo-display .facetag-container {
+  vertical-align: top;
+}
+
+.macadam-photo-display .facetag-container img {
+  margin-bottom: 0;
+}
+
+/* Calque posé par facetag.js exactement sur la photo visible */
+.facetag-layer {
+  position: absolute;
+  line-height: 0;
+}
+
+/* Plein écran : la photo garde la place que lui donne le thème */
+.macadam-in-fullscreen .facetag-wrapper,
+.macadam-in-fullscreen .facetag-container {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}

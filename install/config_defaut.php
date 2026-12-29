@@ -1,4 +1,5 @@
 <?php
+defined('PHPWG_ROOT_PATH') or die('Hacking attempt!');
 
 // Valeurs par défaut
 $config_defaut = array(

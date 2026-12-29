@@ -11,6 +11,7 @@ $config = facetag_load_config();
 
 if (isset($_POST['submit_tags_display']))
 {
+  check_pwg_token();
   $config['hide_face_tags_cloud'] = isset($_POST['hide_face_tags_cloud']);
   facetag_save_config($config);
 }
@@ -27,6 +28,7 @@ $sync_cat_selected = array();
 
 if (isset($_POST['reset_person_tags']))
 {
+  check_pwg_token();
   facetag_ensure_sync_tables();
   pwg_query('TRUNCATE TABLE '.FACETAG_PERSON_TAGS_TABLE.';');
 
@@ -125,6 +127,7 @@ $template->assign(array(
   'HIDE_FACE_TAGS_CLOUD' => $config['hide_face_tags_cloud'],
   'FACETAG_AJAX_URL'     => FACETAG_ADMIN,
   'FACETAG_PWG_TOKEN'    => get_pwg_token(),
+  'PWG_TOKEN'            => get_pwg_token(),
 ));
 
 // Charger le template

@@ -1,4 +1,5 @@
 
+{if $FACETAG_SHOW_FACES}
 <style>
 #facetag_show_faces svg { color: white; }
 #facetag_show_faces.facetag-active svg { color: {$FACETAG_ICON_ACTIVE_COLOR}; }
@@ -17,6 +18,7 @@ var facetag_config = {
   label_bg_opacity: {$FACETAG_LABEL_BG_OPACITY}
   };
 </script>
+{/if}
 
 {if $FACETAG_SHOW_XMP}
 <a id="facetag_show_xmp" class="pwg-button" href="#" data-ajax-url="{$FACETAG_AJAX_URL}" title="{'Voir les métadonnées XMP'|@translate}">

@@ -9,9 +9,34 @@ Author URI:
 Has Settings: webmaster
 */
 
+/*
+ * Copyright (C) 2025-2026 Charles69
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la GNU General
+ * Public License publiée par la Free Software Foundation, en version 2 ou, à votre choix, toute
+ * version ultérieure. Il est distribué SANS AUCUNE GARANTIE. Texte complet : fichier LICENSE.
+ */
+
 // ============  VERSIONS =========================================================
  // historique des versions
  /*
+ version 3.0 - 29/12/2026 (regroupe 2.6.1 et 2.6.2)
+     compatible Piwigo 16.5 et 17
+      licence du plugin : GPL version 2 ou ultérieure (fichier LICENSE)
+      sécurité : le service facetag.getXMP refuse une photo que le visiteur n'a pas le droit de voir
+      (il donnait les noms et cadres des visages des photos privées)
+      sécurité : jeton pwg_token exigé pour enregistrer les réglages et vider la table des tags visage ;
+      couleurs, mode d'affichage et tailles vérifiés à l'enregistrement et à l'affichage
+      onglets de l'administration en liste fixe ; garde et index.php ajoutés là où ils manquaient
+      Piwigo 17 / thème Macadamia : le bouton Visages ne réagissait pas, le pied de page de ce
+      thème n'affiche pas « footer_elements ». facetag.js passe par le chargeur de scripts du cœur
+      (func_combine_script) et facetag.css par l'en-tête, affichés par tous les thèmes en 16 comme
+      en 17 ; ils ne sont plus chargés que sur la page photo
+      boutons ajoutés avec add_picture_button (une ligne par bouton dans le menu de Macadamia)
+      Macadamia : icône lisible sur fond clair ; en plein écran, cadres calés sur la photo et
+      visages relus quand le thème change de photo sans recharger la page
+
  version 2.6 - 24/11/2026 - regroupe 2.5a.1, 2.5a.2 et 2.6.1
       corrigé : cadres de visage mal placés ou manquants sur certaines photos. Les noms et
       les zones étaient lus séparément dans tout le XMP puis associés dans l'ordre : un nom
@@ -184,17 +209,74 @@ function facetag_load_jquery()
   ');
 }
 
-// ==================== CHARGER CSS ET JS ====================
-add_event_handler('loc_end_page_tail', 'facetag_add_extension');
+// ==================== CHARGER CSS ET JS (page photo) ====================
+add_event_handler('loc_begin_page_header', 'facetag_add_css');
 
-function facetag_add_extension()
+function facetag_add_css()
 {
   global $template;
 
-  $template->append('footer_elements', '
-  <link rel="stylesheet" href="plugins/face_tag/template/facetag.css">
-  <script src="plugins/face_tag/facetag.js"></script>
-  ');
+  if (script_basename() != 'picture') {
+    return;
+  }
+
+  $template->append('head_elements', '<link rel="stylesheet" href="' . get_root_url() . 'plugins/' . FACETAG_ID
+    . '/template/facetag.css?v=' . @filemtime(dirname(__FILE__) . '/template/facetag.css') . '">');
+}
+
+add_event_handler('loc_begin_page_tail', 'facetag_add_js');
+
+function facetag_add_js()
+{
+  global $template;
+
+  if (script_basename() != 'picture') {
+    return;
+  }
+
+  // Chargeur de scripts du cœur, et pas « footer_elements » : le thème Macadamia (Piwigo 17) ne l'affiche pas
+  $template->func_combine_script(array(
+    'id'      => 'facetag',
+    'load'    => 'footer',
+    'require' => 'jquery',
+    'path'    => 'plugins/' . FACETAG_ID . '/facetag.js',
+    'version' => @filemtime(dirname(__FILE__) . '/facetag.js'),
+  ));
+}
+
+// ==================== VALIDATION DES RÉGLAGES ====================
+/**
+ * Remplace par sa valeur par défaut tout réglage d'apparence invalide : ces valeurs sont écrites
+ * telles quelles dans les pages photo.
+ *
+ * @param array $config
+ * @return array
+ */
+function facetag_clean_config($config)
+{
+  include(dirname(__FILE__) . '/install/config_defaut.php');
+
+  foreach (array('rect_color', 'label_text_color', 'label_bg_color', 'icon_active_color', 'icon_tagged_color') as $key)
+  {
+    if (!isset($config[$key]) || !is_string($config[$key]) || !preg_match('/^#[0-9a-f]{6}$/iD', $config[$key]))
+    {
+      $config[$key] = $config_defaut[$key];
+    }
+  }
+  if (!isset($config['faces_display_mode'])
+      || !in_array($config['faces_display_mode'], array('toggle', 'persistent', 'hover'), true))
+  {
+    $config['faces_display_mode'] = $config_defaut['faces_display_mode'];
+  }
+  // Mêmes bornes que le formulaire
+  foreach (array('rect_width' => array(1, 10), 'label_font_size' => array(8, 36),
+    'rect_opacity' => array(0, 1), 'label_bg_opacity' => array(0, 1)) as $key => $limits)
+  {
+    $config[$key] = (isset($config[$key]) && is_numeric($config[$key]))
+      ? max($limits[0], min($limits[1], $config[$key] + 0))
+      : $config_defaut[$key];
+  }
+  return $config;
 }
 
 // ==================== BOUTON DANS LA BARRE DE NAVIGATION ====================
@@ -216,6 +298,7 @@ function facetag_picture_toolbar()
   } else {
     $config = array_merge($config_defaut, $config);
   }
+  $config = facetag_clean_config($config); // valeurs écrites dans un <style> et un <script>
 
   // Ne rien afficher si les deux boutons sont désactivés
   if (!$config['show_xmp_button'] && !$config['show_faces_button']) {
@@ -233,8 +316,6 @@ function facetag_picture_toolbar()
     'FACETAG_AJAX_URL' => $ajax_url,
     'FACETAG_ICON' => $icon,
     'FACETAG_PATH' => FACETAG_PATH,
-    'FACETAG_SHOW_XMP' => (bool)$config['show_xmp_button'],
-    'FACETAG_SHOW_FACES' => (bool)$config['show_faces_button'],
     'FACETAG_DISPLAY_MODE' => isset($config['faces_display_mode']) ? $config['faces_display_mode'] : $config_defaut['faces_display_mode'],
     'FACETAG_RECT_COLOR' => isset($config['rect_color']) ? $config['rect_color'] : $config_defaut['rect_color'],
     'FACETAG_RECT_WIDTH' => isset($config['rect_width']) ? $config['rect_width'] : $config_defaut['rect_width'],
@@ -254,9 +335,17 @@ function facetag_picture_toolbar()
     $tpl_file = 'picture_facetag.tpl';
   }
 
-  // Assigner le template au bloc d'actions
+  // Un appel par bouton : le menu de Macadamia fait une ligne de chacun
   $template->set_filename('facetag_button', $tpl_file);
-  $template->concat('PLUGIN_PICTURE_ACTIONS', $template->parse('facetag_button', true));
+  foreach (array('show_xmp_button', 'show_faces_button') as $button) {
+    if ($config[$button]) {
+      $template->assign(array(
+        'FACETAG_SHOW_XMP' => $button == 'show_xmp_button',
+        'FACETAG_SHOW_FACES' => $button == 'show_faces_button',
+      ));
+      $template->add_picture_button($template->parse('facetag_button', true));
+    }
+  }
 }
 
 // ==================== SYNCHRONISATION AUTOMATIQUE DES TAGS VISAGE ====================
@@ -609,11 +698,36 @@ function facetag_ws_add_methods($arr)
   );
 }
 
+/**
+ * La photo est-elle visible par l'utilisateur courant (albums autorisés et niveau de confidentialité) ?
+ */
+function facetag_image_visible($image_id)
+{
+  $query = '
+SELECT 1
+  FROM ' . IMAGES_TABLE . ' AS i
+  INNER JOIN ' . IMAGE_CATEGORY_TABLE . ' AS ic ON ic.image_id = i.id
+  WHERE i.id = ' . intval($image_id) . '
+  ' . get_sql_condition_FandF(
+        array('forbidden_categories' => 'ic.category_id', 'visible_images' => 'i.id'),
+        'AND'
+      ) . '
+  LIMIT 1
+;';
+  return pwg_db_num_rows(pwg_query($query)) > 0;
+}
+
 function facetag_ws_get_xmp($params, &$service)
 {
   if (empty($params['image_id']))
   {
     return new PwgError(WS_ERR_INVALID_PARAM, 'Missing image_id');
+  }
+
+  // Même réponse que pour une photo absente : ne révèle pas l'existence d'une photo privée
+  if (!is_admin() && !facetag_image_visible($params['image_id']))
+  {
+    return new PwgError(404, 'Image not found');
   }
 
   // Récupérer le chemin de l'image
